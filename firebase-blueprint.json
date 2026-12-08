@@ -1,0 +1,64 @@
+{
+  "entities": {
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "User language and interface preferences synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Unique identifier of the user or anonymous guest."
+        },
+        "language": {
+          "type": "string",
+          "description": "Selected language code (fa, en, ar, tr, zh, ru).",
+          "enum": ["fa", "en", "ar", "tr", "zh", "ru"]
+        },
+        "audioSpeed": {
+          "type": "number",
+          "description": "Playback speed multiplier for audio narrations (e.g. 1.0, 1.25)."
+        },
+        "theme": {
+          "type": "string",
+          "description": "Interface color theme (light or dark).",
+          "enum": ["light", "dark"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the last preference update."
+        }
+      },
+      "required": ["userId", "language", "updatedAt"]
+    },
+    "SavedLandmark": {
+      "title": "SavedLandmark",
+      "description": "Bookmarked landmarks saved by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner user ID."
+        },
+        "landmarkId": {
+          "type": "string",
+          "description": "Landmark identifier."
+        },
+        "savedAt": {
+          "type": "string",
+          "description": "Timestamp when landmark was saved."
+        }
+      },
+      "required": ["userId", "landmarkId", "savedAt"]
+    }
+  },
+  "firestore": {
+    "/userPreferences/{userId}": {
+      "schema": "UserPreference",
+      "description": "Stores user interface and language preferences."
+    },
+    "/savedLandmarks/{bookmarkId}": {
+      "schema": "SavedLandmark",
+      "description": "Stores bookmarked landmarks for users."
+    }
+  }
+}

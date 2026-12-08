@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserPreference(data) {
+      return data.keys().hasAll(['userId', 'language', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'language', 'audioSpeed', 'theme', 'updatedAt'])
+        && data.userId is string && data.userId.size() <= 128
+        && data.language in ['fa', 'en', 'ar', 'tr', 'zh', 'ru']
+        && (!('audioSpeed' in data) || (data.audioSpeed is number && data.audioSpeed >= 0.5 && data.audioSpeed <= 2.5))
+        && (!('theme' in data) || (data.theme in ['light', 'dark']))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    match /userPreferences/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserPreference(request.resource.data) && request.resource.data.userId == request.auth.uid;
+      allow update: if isOwner(userId) && isValidUserPreference(request.resource.data) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(userId);
+    }
+
+    match /savedLandmarks/{bookmarkId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(bookmarkId)
+        && request.resource.data.keys().hasAll(['userId', 'landmarkId', 'savedAt'])
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

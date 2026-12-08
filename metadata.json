@@ -1,0 +1,6 @@
+{
+  "name": "Kronos Heritage — Multilingual AI Landmark & Audio Guide",
+  "description": "Explore world monuments and historical heritage across six languages (Persian, English, Arabic, Turkish, Chinese, Russian) with AI audio narration, Google Search-grounded historical research, and visual landmark photo identification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
